@@ -6,6 +6,7 @@ from fastapi.responses import JSONResponse
 from redis.asyncio import Redis
 from sqlalchemy import text
 
+from desktwin import auth, errors, telemetry
 from desktwin.config import settings
 from desktwin.db import engine
 
@@ -26,6 +27,7 @@ app = FastAPI(
     docs_url="/api/v1/docs",
     redoc_url=None,
 )
+errors.install(app)
 router = APIRouter(prefix="/api/v1")
 
 
@@ -65,3 +67,5 @@ async def readyz() -> JSONResponse:
 
 
 app.include_router(router)
+app.include_router(auth.router)
+app.include_router(telemetry.router)

@@ -135,7 +135,7 @@ The 2026 study arXiv 2604.25149 reports +17–23 accuracy points from giving the
 
 ## 4. Retrieval
 
-### 4.1 Guideline corpus (`packages/corpus/guidelines/*.yaml` → `guidelines` table)
+### 4.1 Guideline corpus (`apps/api/corpus/guidelines.yaml` → `guidelines` table)
 - 30–60 passages, Turkish and English, each with `id`, `source_org`, `source_url`, `reviewed_at` and an **`approved_instruction`**: the only advice a nudge may paraphrase.
 - Sources: AAO / AOA guidance on digital eye strain and 20-20-20; EU-OSHA on display-screen work and musculoskeletal disorders; the Turkish *Ekranlı Araçlarla Çalışmalarda Sağlık ve Güvenlik Önlemleri Hakkında Yönetmelik* (2013, under İSG Law 6331); WHO physical-activity guidance on breaking up sitting; Cochrane review on breaks (CD008570); paced-breathing guidance.
 - Every passage is reviewed by a team member before merge (`reviewed_at`). No web content is retrieved at runtime.

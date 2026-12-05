@@ -9,6 +9,7 @@ psql -v ON_ERROR_STOP=1 --username "$POSTGRES_USER" --dbname "$POSTGRES_DB" <<-S
   CREATE ROLE app_rw         LOGIN PASSWORD '${POSTGRES_PASSWORD}';
   CREATE ROLE worker_rw      LOGIN BYPASSRLS PASSWORD '${POSTGRES_PASSWORD}';
   CREATE ROLE agent_ro       LOGIN PASSWORD '${POSTGRES_PASSWORD}';
+  ALTER ROLE agent_ro SET statement_timeout = '2s';  -- agent queries must be cheap
 
   ALTER DATABASE ${POSTGRES_DB} OWNER TO desktwin_owner;
   ALTER SCHEMA public OWNER TO desktwin_owner;

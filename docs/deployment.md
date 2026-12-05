@@ -15,7 +15,7 @@ git clone <repo-url> && cd desktwin
 cp .env.example .env            # fill OPENROUTER_API_KEY, optionally Google OAuth creds
 docker compose up -d --build
 docker compose exec api python -m desktwin.scripts.migrate   # runs Alembic as desktwin_owner
-docker compose exec api python -m desktwin.scripts.seed      # 2 synthetic personas × 14 days + guideline corpus
+docker compose exec api python -m desktwin.scripts.seed --allow-unreviewed  # 2 personas × 14 days + corpus (flag: local only, until passages are reviewed)
 # browse to http://localhost — Caddy serves the SPA and proxies /api.
 # The camera works on http://localhost; TLS (https) is only needed when demoing from another host name.
 ```

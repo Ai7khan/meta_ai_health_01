@@ -112,7 +112,7 @@ Response `202`:
 Rules:
 - Rows with `ts` more than 7 days old or more than 2 min in the future are rejected.
 - If `sensing_health` consent is not granted, `pulse_*` fields must be null; otherwise 403 `consent_required`.
-- Upsert on `(user_id, ts, device_id)`.
+- Insert, skipping rows that already exist for `(user_id, ts, device_id)` (counted as `duplicates`).
 - After insert, the API enqueues `episodes.detect(user_id, window)` (debounced 5 min).
 
 ### Semantic layer (metrics)

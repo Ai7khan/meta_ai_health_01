@@ -80,6 +80,21 @@ async def _run_isolation() -> None:
             with pytest.raises(asyncpg.InsufficientPrivilegeError):
                 await agent.fetch(f"SELECT 1 FROM {table} LIMIT 1")
 
+        # Semantic views: owner-run, still filtered by app.user_id, for every reader role incl. BYPASSRLS worker.
+        for conn in (agent, app, worker):
+            async with conn.transaction():
+                assert await conn.fetchval("SELECT count(*) FROM v_daily_summary WHERE user_id = $1", a) == 0
+                await conn.execute("SELECT set_config('app.user_id', $1, true)", str(a))
+                owners = {r["user_id"] for r in await conn.fetch("SELECT user_id FROM v_daily_summary")}
+                assert owners == {a}
+                assert await conn.fetchval("SELECT count(*) FROM v_metrics_hourly") >= 1
+        writable = await worker.fetch(
+            """SELECT table_name, grantee FROM information_schema.role_table_grants
+               WHERE table_name LIKE 'v\\_%' AND privilege_type <> 'SELECT'
+                 AND grantee IN ('app_rw', 'worker_rw', 'agent_ro')"""
+        )
+        assert writable == []
+
         # Login path works before any app.user_id exists.
         uid = await app.fetchval("SELECT auth_upsert_user('test', $1, $2)", f"login-{a}", f"login-{a}@example.test")
         assert isinstance(uid, uuid.UUID)

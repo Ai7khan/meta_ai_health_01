@@ -1,0 +1,115 @@
+# Guideline corpus (docs/ai.md §4.1). `approved_instruction` is the ONLY advice a nudge or the agent may give.
+# DRAFT, AI-written: a team member must open every source_url, confirm the text matches, then set reviewed_at.
+# Entries without reviewed_at are skipped by the seed.
+
+- id: G-EYE-202020-en
+  lang: en
+  title: The 20-20-20 rule for digital eye strain
+  body: >-
+    Looking at a screen for long periods reduces blinking and keeps the eyes focused at one distance, which can
+    cause dry, tired eyes. Every 20 minutes, look at something about 20 feet (6 metres) away for 20 seconds.
+  approved_instruction: Look at something about 6 metres away for 20 seconds.
+  source_org: American Academy of Ophthalmology
+  source_url: https://www.aao.org/eye-health/tips-prevention/computer-usage
+  reviewed_at:
+
+- id: G-EYE-202020-tr
+  lang: tr
+  title: Dijital göz yorgunluğu için 20-20-20 kuralı
+  body: >-
+    Uzun süre ekrana bakmak göz kırpmayı azaltır ve gözleri tek bir mesafeye odaklı tutar; bu da kuru ve yorgun
+    gözlere yol açabilir. Her 20 dakikada bir, yaklaşık 6 metre uzaktaki bir noktaya 20 saniye bakın.
+  approved_instruction: Yaklaşık 6 metre uzaktaki bir noktaya 20 saniye bakın.
+  source_org: American Academy of Ophthalmology
+  source_url: https://www.aao.org/eye-health/tips-prevention/computer-usage
+  reviewed_at:
+
+- id: G-EYE-SETUP-en
+  lang: en
+  title: Screen position and blinking
+  body: >-
+    Keep the screen about an arm's length away with the top of the screen at or slightly below eye level, reduce
+    glare, and blink fully. Artificial tears can help if eyes feel dry.
+  approved_instruction: Blink fully a few times and check the screen is about an arm's length away.
+  source_org: American Optometric Association
+  source_url: https://www.aoa.org/healthy-eyes/eye-and-vision-conditions/computer-vision-syndrome
+  reviewed_at:
+
+- id: G-EYE-SETUP-tr
+  lang: tr
+  title: Ekran konumu ve göz kırpma
+  body: >-
+    Ekranı yaklaşık bir kol boyu uzakta, üst kenarı göz hizasında veya biraz altında tutun, parlamayı azaltın ve
+    gözlerinizi tam kırpın.
+  approved_instruction: Birkaç kez tam göz kırpın ve ekranın yaklaşık bir kol boyu uzakta olduğunu kontrol edin.
+  source_org: American Optometric Association
+  source_url: https://www.aoa.org/healthy-eyes/eye-and-vision-conditions/computer-vision-syndrome
+  reviewed_at:
+
+- id: G-POST-NEUTRAL-en
+  lang: en
+  title: Neutral sitting posture at a display screen
+  body: >-
+    Prolonged static postures at a desk are a risk factor for neck, shoulder and back disorders. Sit back with the
+    back supported, shoulders relaxed, and the screen positioned so the head is not tilted forward.
+  approved_instruction: Sit back against the chair, relax your shoulders and bring your head back over your shoulders.
+  source_org: EU-OSHA
+  source_url: https://osha.europa.eu/en/themes/musculoskeletal-disorders
+  reviewed_at:
+
+- id: G-POST-NEUTRAL-tr
+  lang: tr
+  title: Ekran başında nötr oturuş
+  body: >-
+    Masada uzun süre aynı duruşta kalmak boyun, omuz ve sırt rahatsızlıkları için bir risk etkenidir. Sırtınız
+    destekli oturun, omuzlarınızı gevşetin ve ekranı başınız öne eğilmeyecek şekilde konumlandırın.
+  approved_instruction: Sandalyeye yaslanın, omuzlarınızı gevşetin ve başınızı omuzlarınızın üzerine geri getirin.
+  source_org: EU-OSHA
+  source_url: https://osha.europa.eu/en/themes/musculoskeletal-disorders
+  reviewed_at:
+
+- id: G-MOVE-SIT-en
+  lang: en
+  title: Break up long periods of sitting
+  body: >-
+    Adults should limit sedentary time; replacing sitting with physical activity of any intensity, including light
+    intensity, has health benefits.
+  approved_instruction: Stand up and move around for 2 to 3 minutes.
+  source_org: World Health Organization (Guidelines on physical activity and sedentary behaviour, 2020)
+  source_url: https://www.who.int/publications/i/item/9789240015128
+  reviewed_at:
+
+- id: G-MOVE-SIT-tr
+  lang: tr
+  title: Uzun oturma sürelerini bölün
+  body: >-
+    Yetişkinler hareketsiz geçirdikleri süreyi sınırlamalıdır; oturmanın yerine hafif yoğunluk dahil her
+    yoğunlukta fiziksel aktivite koymak sağlığa yararlıdır.
+  approved_instruction: Ayağa kalkın ve 2-3 dakika hareket edin.
+  source_org: Dünya Sağlık Örgütü (Fiziksel aktivite ve hareketsiz davranış rehberi, 2020)
+  source_url: https://www.who.int/publications/i/item/9789240015128
+  reviewed_at:
+
+- id: G-DSE-BREAKS-en
+  lang: en
+  title: Display-screen work must be interrupted by breaks
+  body: >-
+    Under the EU display screen equipment directive, the employer must plan work so that daily screen work is
+    periodically interrupted by breaks or changes of activity. Türkiye applies the same rule through its 2013
+    display-screen regulation under Occupational Health and Safety Law 6331.
+  approved_instruction: Take a short break or switch to a task away from the screen.
+  source_org: EU Council Directive 90/270/EEC, Article 7
+  source_url: https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:31990L0270
+  reviewed_at:
+
+- id: G-DSE-BREAKS-tr
+  lang: tr
+  title: Ekranlı araçlarla çalışma molalarla bölünmelidir
+  body: >-
+    Ekranlı Araçlarla Çalışmalarda Sağlık ve Güvenlik Önlemleri Hakkında Yönetmelik (2013, 6331 sayılı İSG
+    Kanunu) uyarınca işveren, ekranlı araçla günlük çalışmayı düzenli aralıklarla mola veya iş değişikliğiyle
+    bölünecek şekilde planlar.
+  approved_instruction: Kısa bir mola verin veya ekrandan uzak bir işe geçin.
+  source_org: Ekranlı Araçlarla Çalışmalarda Sağlık ve Güvenlik Önlemleri Hakkında Yönetmelik (Resmî Gazete, 16.04.2013)
+  source_url: https://www.mevzuat.gov.tr/
+  reviewed_at:

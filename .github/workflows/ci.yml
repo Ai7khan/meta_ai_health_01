@@ -14,10 +14,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
+      # Real Postgres + Redis from compose, so the RLS/ingest tests run here instead of skipping.
+      - run: echo "POSTGRES_PASSWORD=change-me" > ../../.env && docker compose up -d --wait postgres redis
       - run: uv sync --frozen
       - run: uv run ruff check .
       - run: uv run ruff format --check .
-      - run: uv run pytest -q
+      - run: uv run python -m desktwin.scripts.migrate
+      - run: uv run pytest -q -rs
 
   web:
     runs-on: ubuntu-latest
@@ -27,6 +30,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: apps/web/package.json
       - uses: actions/setup-node@v4
         with:
           node-version: 24

@@ -21,7 +21,7 @@ DeskTwin is a web app for people who work at screens all day. It uses only the l
 cp .env.example .env                       # only OPENROUTER_API_KEY is required locally
 docker compose up -d --build
 docker compose exec api python -m desktwin.scripts.migrate   # runs Alembic as the owner role
-docker compose exec api python -m desktwin.scripts.seed
+docker compose exec api python -m desktwin.scripts.seed --allow-unreviewed   # local only, until corpus passages are reviewed
 # then browse to http://localhost (camera works on localhost without TLS), allow the camera, calibrate
 ```
 
