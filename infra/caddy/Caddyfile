@@ -1,0 +1,20 @@
+:80 {
+	encode gzip
+
+	handle /api/* {
+		reverse_proxy api:8000 {
+			# SSE: stream events immediately, don't buffer
+			flush_interval -1
+		}
+	}
+
+	handle {
+		reverse_proxy web:80
+	}
+
+	header {
+		X-Content-Type-Options nosniff
+		Referrer-Policy no-referrer
+		Permissions-Policy "camera=(self), microphone=()"
+	}
+}

@@ -1,0 +1,37 @@
+[project]
+name = "desktwin-api"
+version = "0.1.0"
+description = "DeskTwin backend: FastAPI API + Arq worker"
+requires-python = ">=3.12"
+dependencies = [
+  "fastapi",
+  "uvicorn[standard]",
+  "pydantic-settings",
+  "sqlalchemy[asyncio]",
+  "asyncpg",
+  "alembic",
+  "redis",
+  "arq",
+  "cryptography",
+  "openai",
+]
+
+[dependency-groups]
+dev = ["pytest", "httpx", "ruff"]
+
+[tool.uv]
+package = false
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "ASYNC"]
+
+[tool.ruff.lint.isort]
+known-third-party = ["alembic"]   # the local alembic/ folder is not our package
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

@@ -1,0 +1,39 @@
+<!doctype html>
+<!-- Background-tab test (docs/design.md §11.1): does the camera frame loop keep running while another app is focused? -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>DeskTwin background test</title>
+  <style>body{font:16px system-ui;margin:2rem}video{width:320px}pre{font-size:14px}</style>
+</head>
+<body>
+  <h1>Background-tab test</h1>
+  <p>1. Click Start and allow the camera. 2. Switch to another app (leave this window in the background) for 3 minutes. 3. Come back and read the log.</p>
+  <button id="start">Start</button>
+  <button id="pip" disabled>Try Picture-in-Picture</button>
+  <video id="v" muted playsinline></video>
+  <pre id="log"></pre>
+  <script>
+    const v = document.getElementById("v"), log = document.getElementById("log");
+    let frames = 0, last = performance.now();
+    const line = (s) => (log.textContent = `${new Date().toLocaleTimeString()}  ${s}\n` + log.textContent);
+    function onFrame() { frames++; v.requestVideoFrameCallback(onFrame); }
+    document.getElementById("start").onclick = async () => {
+      v.srcObject = await navigator.mediaDevices.getUserMedia({ video: { width: 640, height: 480, frameRate: 30 } });
+      await v.play();
+      v.requestVideoFrameCallback(onFrame);
+      document.getElementById("pip").disabled = !("documentPictureInPicture" in window);
+      setInterval(() => {
+        const now = performance.now();
+        line(`${(frames / ((now - last) / 1000)).toFixed(1)} fps  visibility=${document.visibilityState}  focus=${document.hasFocus()}`);
+        frames = 0; last = now;
+      }, 10000);
+    };
+    document.getElementById("pip").onclick = async () => {
+      const w = await documentPictureInPicture.requestWindow({ width: 220, height: 120 });
+      w.document.body.innerHTML = "<p style='font:14px system-ui'>DeskTwin PiP keeps the page active</p>";
+      line("PiP window opened");
+    };
+  </script>
+</body>
+</html>
