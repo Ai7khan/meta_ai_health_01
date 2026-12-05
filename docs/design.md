@@ -275,7 +275,7 @@ The camera indicator and a "Pause sensing" button are always visible. When pause
 Users work in other apps, so the DeskTwin tab is usually hidden. Browsers throttle hidden tabs (timers, `requestAnimationFrame`), which can stall the frame loop.
 
 - **v1 [Demo]:** the frame loop is driven by `HTMLVideoElement.requestVideoFrameCallback` in the worker pipeline rather than `requestAnimationFrame`. A small always-on-top **Document Picture-in-Picture** window (Chromium) shows the live posture gauge and hosts nudge cards, which keeps the page active and gives nudges a visible place while the user works elsewhere. Fallback: system notifications via the Notifications API.
-- **Verify first (plan.md, Sat 14:00):** focus another app for 3 minutes and confirm minute rows keep arriving. If they don't, v1 states plainly that a visible DeskTwin window (PiP or a side window) is required.
+- **Verified 2026-12-05 (Chrome, Windows):** with the tab hidden, the `requestVideoFrameCallback` loop drops from ~18 fps to **0 fps** within 10 s and stays there. So v1 needs a visible window: the UI offers the PiP window as soon as the camera starts. Second run pending: does `MediaStreamTrackProcessor` keep delivering frames while hidden, and does moving the video into PiP keep rVFC alive (`/bgtest.html` measures both)?
 - **[Target]:** the Tauri tray app samples in the background (e.g. 20 s every 3 min) without any visible window.
 - Jury Q&A answer: "In the browser, DeskTwin runs in a small always-on-top window; the desktop app removes even that."
 
