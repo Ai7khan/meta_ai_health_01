@@ -66,6 +66,10 @@ describe("drift score", () => {
     const d = driftScore({ ...base, pitch: 20, noseShoulder: null }, cal)!;
     expect(d).toBeCloseTo(0.4 / 0.75, 5);
   });
+  it("counts nodding down but not looking up", () => {
+    expect(driftScore({ ...base, pitch: 20 }, cal)).toBeGreaterThan(0);
+    expect(driftScore({ ...base, pitch: -20 }, cal)).toBe(0);
+  });
   it("skips frames looking at a second monitor", () => expect(driftScore({ ...base, yaw: 35 }, cal)).toBeNull());
 });
 

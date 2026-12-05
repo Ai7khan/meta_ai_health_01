@@ -50,12 +50,11 @@ export function shoulderFeatures(pose: Pt[] | undefined, aspect: number) {
 
 /**
  * Drift 0–1 (docs/sensing.md §3). Returns null for frames to skip (|yaw| > 30°: second monitor, not slouching).
- * shortcut: pitch uses |delta| because the matrix sign convention isn't verified on real users yet; the debug
- * overlay shows signed pitch, switch to max(0, signed) once "nod down" is confirmed to be positive.
+ * Pitch sign verified on a real user 2026-12-05: nodding down = positive, so only forward tilt counts.
  */
 export function driftScore(f: FrameFeatures, cal: Calibration): number | null {
   if (Math.abs(f.yaw) > 30) return null;
-  const pitch = 0.4 * (Math.max(0, Math.abs(f.pitch - cal.head_pitch_deg) - 5) / 15);
+  const pitch = 0.4 * (Math.max(0, f.pitch - cal.head_pitch_deg - 5) / 15);
   const lean = 0.35 * (Math.max(0, f.faceScale / cal.face_scale - 1.08) / 0.25);
   if (f.noseShoulder != null && cal.nose_shoulder_ratio != null) {
     const slouch = 0.25 * (Math.max(0, -(f.noseShoulder - cal.nose_shoulder_ratio) - 0.03) / 0.12);

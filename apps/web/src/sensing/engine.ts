@@ -34,8 +34,9 @@ export type Live = {
 const FOREHEAD = [10, 67, 109, 338, 297];
 const CHEEK_L = [50, 205, 187, 123];
 const CHEEK_R = [280, 425, 411, 352];
-const ROI_W = 160,
-  ROI_H = 120;
+// 320×240 (not 160×120): the pulse is < 1 brightness step, so averaging needs many skin pixels.
+const ROI_W = 320,
+  ROI_H = 240;
 
 async function createModels() {
   const fileset = await FilesetResolver.forVisionTasks("/mediapipe");
@@ -99,7 +100,19 @@ export class SensingEngine {
   async start() {
     [this.face, this.pose] = await createModels();
     this.running = true;
+    setTimeout(() => this.lockExposure(), 3000); // after auto-exposure settles (docs/sensing.md §1)
     this.video.requestVideoFrameCallback(this.tick);
+  }
+
+  /** Fixed exposure/white balance removes slow brightness swings that swamp rPPG. Many webcams refuse: ignore. */
+  private async lockExposure() {
+    const track = (this.video.srcObject as MediaStream | null)?.getVideoTracks()[0];
+    const caps = (track?.getCapabilities?.() ?? {}) as Record<string, string[] | undefined>;
+    const adv: Record<string, string> = {};
+    if (caps.exposureMode?.includes("manual")) adv.exposureMode = "manual";
+    if (caps.whiteBalanceMode?.includes("manual")) adv.whiteBalanceMode = "manual";
+    if (!track || !Object.keys(adv).length) return;
+    await track.applyConstraints({ advanced: [adv as MediaTrackConstraintSet] }).catch(() => {});
   }
 
   stop() {
