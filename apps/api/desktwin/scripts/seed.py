@@ -11,6 +11,7 @@ import asyncio
 import hashlib
 import math
 import random
+import uuid
 from dataclasses import dataclass
 from datetime import date, datetime, time, timedelta
 from pathlib import Path
@@ -123,11 +124,14 @@ async def seed_corpus(conn: asyncpg.Connection, allow_unreviewed: bool) -> int:
 
 async def seed_persona(conn: asyncpg.Connection, p: Persona, now: datetime) -> int:
     await conn.execute("DELETE FROM users WHERE auth_provider = 'dev' AND auth_subject = $1", p.email)
+    # Stable id across reseeds, so a browser still holding a persona's token keeps working.
     uid = await conn.fetchval(
-        "INSERT INTO users (email, display_name, auth_provider, auth_subject) VALUES ($1, $2, 'dev', $3) RETURNING id",
+        """INSERT INTO users (id, email, display_name, auth_provider, auth_subject)
+           VALUES ($4, $1, $2, 'dev', $3) RETURNING id""",
         p.email,
         p.name,
         p.email,
+        uuid.uuid5(uuid.NAMESPACE_URL, f"desktwin-persona:{p.email}"),
     )
     dev = await conn.fetchval(
         "INSERT INTO devices (user_id, label, platform) VALUES ($1, 'Laptop webcam', 'web') RETURNING id", uid

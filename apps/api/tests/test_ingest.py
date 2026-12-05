@@ -75,3 +75,49 @@ def test_summary_today_for_seeded_persona():
         assert r.status_code == 200
         assert set(r.json()) == {"user", "today", "daily", "hourly", "meetings"}
         assert c.get("/api/v1/summary/today").status_code == 401
+
+
+def test_calibration_and_meeting_derivation():
+    with TestClient(app) as c:
+        h, uid = _login(c)
+        try:
+            dev = c.post("/api/v1/devices", json={"platform": "web"}, headers=h).json()["id"]
+            assert c.get(f"/api/v1/calibrations/latest?device_id={dev}", headers=h).status_code == 404
+            cal = {"device_id": dev, "head_pitch_deg": -3.0, "face_scale": 0.11, "pose_visible": False}
+            cid = c.post("/api/v1/calibrations", json=cal, headers=h).json()["id"]
+            assert c.get(f"/api/v1/calibrations/latest?device_id={dev}", headers=h).json()["id"] == cid
+
+            row = _row(3)
+
+            async def add_meeting():
+                w = await asyncpg.connect(_dsn(settings.worker_database_url))
+                start = datetime.fromisoformat(row["ts"]) - timedelta(minutes=1)
+                await w.execute(
+                    """INSERT INTO calendar_busy_blocks (user_id, starts_at, ends_at, is_meeting, source_hash)
+                       VALUES ($1, $2, $3, true, 'test')""",
+                    uuid.UUID(uid), start, start + timedelta(minutes=30),
+                )  # fmt: skip
+                await w.close()
+
+            asyncio.run(add_meeting())
+            hdr = {**h, "Idempotency-Key": str(uuid.uuid4())}
+            body = {"device_id": dev, "rows": [{**row, "calibration_id": cid}, _row(60)]}
+            assert c.post("/api/v1/telemetry/minutes", json=body, headers=hdr).json()["accepted"] == 2
+
+            async def meeting_flags():
+                w = await asyncpg.connect(_dsn(settings.worker_database_url))
+                rows = await w.fetch(
+                    "SELECT in_meeting FROM minute_metrics WHERE user_id = $1 ORDER BY ts", uuid.UUID(uid)
+                )
+                await w.close()
+                return [r["in_meeting"] for r in rows]
+
+            assert asyncio.run(meeting_flags()) == [False, True]  # 60 min ago: no meeting; 3 min ago: in meeting
+        finally:
+
+            async def cleanup():
+                w = await asyncpg.connect(_dsn(settings.worker_database_url))
+                await w.execute("DELETE FROM users WHERE id = $1", uuid.UUID(uid))
+                await w.close()
+
+            asyncio.run(cleanup())

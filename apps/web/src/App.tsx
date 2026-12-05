@@ -1,6 +1,6 @@
 import { LayoutDashboard, LogOut, MessageCircle, ShieldCheck } from "lucide-react";
 import { useEffect, useState } from "react";
-import { getToken, setToken } from "./api";
+import { getToken, getUserId, setToken } from "./api";
 import { useI18n } from "./i18n";
 import { Ask, Login, Privacy, Today } from "./screens";
 
@@ -13,7 +13,7 @@ const currentRoute = (): Route => {
 
 export default function App() {
   const { t, toggle } = useI18n();
-  const [authed, setAuthed] = useState(() => !!getToken());
+  const [authed, setAuthed] = useState(() => !!getToken() && !!getUserId());
   const [route, setRoute] = useState<Route>(currentRoute);
 
   useEffect(() => {

@@ -15,8 +15,11 @@ export function Login({ onLogin }: { onLogin: () => void }) {
     setBusy(email);
     setError(null);
     try {
-      const r = await api<{ access_token: string }>("/auth/dev-login", { method: "POST", body: JSON.stringify({ email }) });
-      setToken(r.access_token);
+      const r = await api<{ access_token: string; user_id: string }>("/auth/dev-login", {
+        method: "POST",
+        body: JSON.stringify({ email }),
+      });
+      setToken(r.access_token, r.user_id);
       onLogin();
     } catch (e) {
       setError(String((e as Error).message));
@@ -68,7 +71,10 @@ export function Today() {
   const [nudge, setNudge] = useState<Nudge | null>(null);
 
   useEffect(() => {
-    api<Summary>("/summary/today").then(setData, (e) => setError(String(e.message)));
+    const load = () => api<Summary>("/summary/today").then(setData, (e) => setError(String(e.message)));
+    load();
+    addEventListener("dt:minutes", load); // the outbox fires this after each accepted upload
+    return () => removeEventListener("dt:minutes", load);
   }, []);
 
   if (error) return <p role="alert" className="text-poor">{t.error}: {error}</p>;

@@ -1,6 +1,6 @@
 # Sensing specification (on-device computer vision)
 
-Everything here runs in the browser, in a Web Worker. Nothing in this pipeline sends frames, images, landmarks or RGB traces anywhere ([ADR 0003](adr/0003-on-device-physical-only-sensing.md)). Output is one `MinuteMetric` per minute ([api.md](api.md#minutemetric)).
+Everything here runs in the browser (v1: on the main thread, driven by `requestVideoFrameCallback`; a Web Worker is the Target if frame time exceeds budget). Code: `apps/web/src/sensing/`. Nothing in this pipeline sends frames, images, landmarks or RGB traces anywhere ([ADR 0003](adr/0003-on-device-physical-only-sensing.md)). Output is one `MinuteMetric` per minute ([api.md](api.md#minutemetric)).
 
 Measured signals are **physical only**: posture drift, blinks, presence, pulse estimate. The pipeline has no emotion, stress or mood output, and must never gain one.
 

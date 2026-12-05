@@ -96,9 +96,12 @@ RECORD_TYPES = {
     "incomplete_blink_ratio": "real", "pulse_bpm": "real", "pulse_sqi": "real", "pulse_valid": "boolean",
     "in_meeting": "boolean", "calibration_id": "uuid", "client_version": "text",
 }  # fmt: skip
+# The client can't see the calendar: a minute is "in a meeting" if a synced meeting block covers it.
+MEETING_EXPR = """(r.in_meeting OR EXISTS (SELECT 1 FROM calendar_busy_blocks b
+                    WHERE b.user_id = :u AND b.is_meeting AND r.ts >= b.starts_at AND r.ts < b.ends_at))"""
 INSERT = text(f"""
     INSERT INTO minute_metrics (user_id, device_id, {", ".join(COLUMNS)})
-    SELECT :u, :d, {", ".join(f"r.{c}" for c in COLUMNS)}
+    SELECT :u, :d, {", ".join(MEETING_EXPR if c == "in_meeting" else f"r.{c}" for c in COLUMNS)}
     FROM jsonb_to_recordset(CAST(:rows AS jsonb)) AS r({", ".join(f"{c} {RECORD_TYPES[c]}" for c in COLUMNS)})
     ON CONFLICT (user_id, ts, device_id) DO NOTHING
     RETURNING 1""")
@@ -157,3 +160,46 @@ async def ingest_minutes(
     await redis.set(idem_key, json.dumps(result), ex=86400)
     # shortcut: episodes.detect enqueue (debounced 5 min) is added with the episode job.
     return result
+
+
+class CalibrationIn(BaseModel):
+    device_id: UUID
+    head_pitch_deg: float = Field(ge=-90, le=90)
+    face_scale: float = Field(gt=0, le=1)
+    nose_shoulder_ratio: float | None = Field(None, ge=-5, le=5)
+    shoulder_tilt_deg: float | None = Field(None, ge=-90, le=90)
+    pose_visible: bool
+
+
+CAL_COLS = "id, device_id, head_pitch_deg, face_scale, nose_shoulder_ratio, shoulder_tilt_deg, pose_visible, created_at"
+
+
+@router.post("/calibrations", status_code=201)
+async def create_calibration(body: CalibrationIn, user: CurrentUser) -> dict:
+    async with user_session(user) as s:
+        if not (await s.execute(text("SELECT 1 FROM devices WHERE id = :d"), {"d": body.device_id})).first():
+            raise Problem(404, "not_found", "Unknown device")
+        row = (
+            await s.execute(
+                text(f"""INSERT INTO calibrations (user_id, device_id, head_pitch_deg, face_scale,
+                           nose_shoulder_ratio, shoulder_tilt_deg, pose_visible)
+                         VALUES (:u, :device_id, :head_pitch_deg, :face_scale, :nose_shoulder_ratio,
+                           :shoulder_tilt_deg, :pose_visible) RETURNING {CAL_COLS}"""),
+                {"u": user, **body.model_dump()},
+            )
+        ).one()
+    return dict(row._mapping)
+
+
+@router.get("/calibrations/latest")
+async def latest_calibration(device_id: UUID, user: CurrentUser) -> dict:
+    async with user_session(user) as s:
+        row = (
+            await s.execute(
+                text(f"SELECT {CAL_COLS} FROM calibrations WHERE device_id = :d ORDER BY created_at DESC LIMIT 1"),
+                {"d": device_id},
+            )
+        ).first()
+    if not row:
+        raise Problem(404, "not_found", "No calibration for this device")
+    return dict(row._mapping)

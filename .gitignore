@@ -28,3 +28,6 @@ Thumbs.db
 
 # organizer documents (not ours to publish)
 Student_Hackathon_Technical_Brief*.docx
+
+# copied from node_modules by scripts/copy-mediapipe.mjs
+apps/web/public/mediapipe/

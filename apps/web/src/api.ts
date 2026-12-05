@@ -2,7 +2,13 @@
 const TOKEN_KEY = "dt.token";
 
 export const getToken = () => localStorage.getItem(TOKEN_KEY);
-export const setToken = (t: string | null) => (t ? localStorage.setItem(TOKEN_KEY, t) : localStorage.removeItem(TOKEN_KEY));
+export const getUserId = () => localStorage.getItem("dt.uid");
+export const setToken = (t: string | null, userId?: string) => {
+  if (t) {
+    localStorage.setItem(TOKEN_KEY, t);
+    if (userId) localStorage.setItem("dt.uid", userId);
+  } else localStorage.removeItem(TOKEN_KEY);
+};
 
 export class ApiError extends Error {
   constructor(
