@@ -66,3 +66,12 @@ def test_ingest_flow():
                 await w.close()
 
             asyncio.run(cleanup())
+
+
+def test_summary_today_for_seeded_persona():
+    with TestClient(app) as c:
+        h, _ = _login(c)
+        r = c.get("/api/v1/summary/today", headers=h)
+        assert r.status_code == 200
+        assert set(r.json()) == {"user", "today", "daily", "hourly", "meetings"}
+        assert c.get("/api/v1/summary/today").status_code == 401

@@ -15,24 +15,34 @@
   <pre id="log"></pre>
   <script>
     const v = document.getElementById("v"), log = document.getElementById("log");
-    let frames = 0, last = performance.now();
+    // A = requestVideoFrameCallback (tied to rendering), B = MediaStreamTrackProcessor (reads the camera track directly).
+    let frames = 0, framesB = 0, last = performance.now();
     const line = (s) => (log.textContent = `${new Date().toLocaleTimeString()}  ${s}\n` + log.textContent);
     function onFrame() { frames++; v.requestVideoFrameCallback(onFrame); }
     document.getElementById("start").onclick = async () => {
-      v.srcObject = await navigator.mediaDevices.getUserMedia({ video: { width: 640, height: 480, frameRate: 30 } });
+      const stream = await navigator.mediaDevices.getUserMedia({ video: { width: 640, height: 480, frameRate: 30 } });
+      v.srcObject = stream;
       await v.play();
       v.requestVideoFrameCallback(onFrame);
+      if ("MediaStreamTrackProcessor" in window) {
+        const reader = new MediaStreamTrackProcessor({ track: stream.getVideoTracks()[0].clone() }).readable.getReader();
+        (async () => { for (;;) { const { value, done } = await reader.read(); if (done) break; framesB++; value.close(); } })();
+      } else line("MediaStreamTrackProcessor not available in this browser");
       document.getElementById("pip").disabled = !("documentPictureInPicture" in window);
       setInterval(() => {
-        const now = performance.now();
-        line(`${(frames / ((now - last) / 1000)).toFixed(1)} fps  visibility=${document.visibilityState}  focus=${document.hasFocus()}`);
-        frames = 0; last = now;
+        const s = (performance.now() - last) / 1000;
+        line(`A ${(frames / s).toFixed(1)} fps  B ${(framesB / s).toFixed(1)} fps  visibility=${document.visibilityState}  pip=${!!window.documentPictureInPicture?.window}`);
+        frames = 0; framesB = 0; last = performance.now();
       }, 10000);
     };
     document.getElementById("pip").onclick = async () => {
-      const w = await documentPictureInPicture.requestWindow({ width: 220, height: 120 });
-      w.document.body.innerHTML = "<p style='font:14px system-ui'>DeskTwin PiP keeps the page active</p>";
-      line("PiP window opened");
+      // Move the video into the always-on-top PiP window so it keeps rendering.
+      const w = await documentPictureInPicture.requestWindow({ width: 240, height: 180 });
+      v.style.width = "100%";
+      w.document.body.style.margin = "0";
+      w.document.body.append(v);
+      w.addEventListener("pagehide", () => { v.style.width = "320px"; document.body.insertBefore(v, log); });
+      line("PiP window opened (video moved into it)");
     };
   </script>
 </body>

@@ -1,1 +1,41 @@
 @import "tailwindcss";
+@import "@fontsource-variable/inter";
+
+/* docs/design.md §12.3: slate surfaces, one teal accent, semantic posture states (never pure red). */
+@theme {
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --color-accent: #0f766e;
+  --color-accent-hover: #115e59;
+  --color-ok: #15803d;
+  --color-drift: #b45309;
+  --color-poor: #c2410c;
+}
+
+@layer base {
+  body {
+    @apply bg-slate-50 text-slate-900 antialiased dark:bg-slate-950 dark:text-slate-100;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-teal-600;
+  }
+  button:not(:disabled),
+  a[href] {
+    cursor: pointer;
+  }
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes slide-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .animate-slide-in {
+    animation: slide-in 180ms ease-out;
+  }
+}
